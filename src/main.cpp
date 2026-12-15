@@ -3,9 +3,9 @@
 #include <string>
 #include <cctype>
 
- enum class Token{
-        INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, POWER, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
-    };
+enum class Token{
+    INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, POWER, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
+};
 struct token_data{
     Token type;
     std::string lexeme;
@@ -13,67 +13,82 @@ struct token_data{
     int column;
 };
 
-int main(){
-    token_data current_token = {Token::INT, "", 1, 1};
+class lexer{
+    public:
+    size_t current = 0;
+    size_t start = 0;
     int current_line = 1;
     int current_column = 1;
     std::string src;
     std::vector<token_data> tokens;
-
-    for(int i=0; i<src.size(); i++){
-        char current = src[i];
-        current_token.lexeme += current;
-        if(current_token.lexeme == ""){
-            current_token.line = current_line;
-            current_token.column = current_column;
-            if(std::isdigit(current)){
-                current_token.type = Token::INTEGER_LITERAL;
-            }else if(current == '+'){
-                current_token.type = Token::PLUS;
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
-            }else if(current == '-'){
-                current_token.type = Token::MINUS;
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
-            }else if(current == '*'){
-                if(i+1<src.size() && src[i+1] == '*'){
-                    current_token.type = Token::POWER;
-                    i++;
-                }else{
-                    current_token.type = Token::STAR;
-                }
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
-            }else if(current == '('){
-                current_token.type = Token::LEFT_PAREN;
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
-            }else if(current = ')'){
-                current_token.type = Token::RIGHT_PAREN;
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
-            }
-        }else{
-            if(std::isdigit(current)){
-                current_token.lexeme += current;
-                if(src[i+1] == '+'||src[i+1] == '-'||src[i+1] == '*'){
-                    if(current_token.type != Token::INTEGER_LITERAL){
-                        current_token.type = Token::IDENTIFIER;
-                    }
-                    tokens.push_back(current_token);
-                    current_token.lexeme.clear();
-                }
-            }else if(current == ' '){
-                if(current_token.lexeme == "int"){
-                    current_token.type = Token::INT;
-                    tokens.push_back(current_token);
-                }else if(current_token.type != Token::INTEGER_LITERAL){
-                    current_token.type = Token::IDENTIFIER;
-                }
-                tokens.push_back(current_token);
-                current_token.lexeme.clear();
+    
+    void tokenize_number(){
+        int first_column = current_column;
+        while(current<src.size()){
+            current++;
+            current_column++;
+            if(std::isdigit(static_cast<unsigned char>(src[current]))){
+            }else{
+                break;
             }
         }
+        start = current;
+        tokens.push_back({Token::INTEGER_LITERAL, src.substr(start, current-start), current_line, first_column});
+    }
+
+    std::vector<token_data> tokenize(){
+       while(current<src.size()){
+            if(src[current] == '+'){
+                tokens.push_back({Token::PLUS, "+", current_line, current_column});
+                current_column++;
+                current++;
+                start = current;
+            }else if(src[current] == '-'){
+                tokens.push_back({Token::MINUS, "-", current_line, current_column});
+                current_column++;
+                current++;
+                start = current;
+            }else if(src[current] == '*'){
+                tokens.push_back({Token::STAR, "*", current_line, current_column});
+                current_column++;
+                current++;
+                start = current;
+            }else if(src[current] == '('){
+                tokens.push_back({Token::LEFT_PAREN, "(", current_line, current_column});
+                current_column++;
+                current++;
+                start = current;
+            }else if(src[current] == ')'){
+                tokens.push_back({Token::RIGHT_PAREN, ")", current_line, current_column});
+                current_column++;
+                current++;
+                start = current;
+            }else if(std::isspace(static_cast<unsigned char>(src[current]))){
+                if(src[current] == '\t'){
+                    current_column = int((current_column-1)/4)*4 + 6;
+                }else if(src[current] == ' '){
+                    current_column += 1;
+                }else if(src[current] == '\n'){
+                    current_line++;
+                    current_column = 1;
+                }
+                current++;
+                start = current;
+            }else if(std::isdigit(static_cast<unsigned char>(src[current]))){
+                tokenize_number();
+            }else{
+            //return error after at the very last step (after finishing cases for each valid character)
+            }
+        }
+        return tokens;
+    }
+};
+
+int main(){
+    lexer il;
+    il.src = "+   1 *;";
+    std::vector<token_data> o = il.tokenize();
+    for(int i=0; i<static_cast<int>(o.size()); i++){
+    std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<"\n";
     }
 }
