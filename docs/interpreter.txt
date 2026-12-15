@@ -1,0 +1,145 @@
+From source code --> lexer --> parser --> interpreter --> memory model
+
+Lexer(tokenizer)/lexical analysis converts source code into tokens, analagous to breaking down an english sentence into pure words without looking into the grammar or how the words relate to each other
+Example:
+int x = 20
+Token type:
+int --> INT
+x --> IDENTIFIER
+= --> EQUALS
+10 --> NUMBER
+; --> SEMICOLON
+
+Lexeme vs Token
+a lexeme is the actual sequence of characters used in the source code, while a token is the classification of a lexeme
+
+Tokens can roughyly divided into 7 main types:
+1. Keywords
+these are reserved words that have a predefined definition in our programming language like int, if, while, return, ...
+2. Identifiers
+like the opposite of keywords, theyre whatever the user defines themselves like variable names and such
+3. Literals
+literally values that are written directly into source code like numbers and strings. not variables that are instead identifiers holding literals
+4. Operators
+actions that we can perform like =, +, - *
+5. Punctuators
+symbols used to separate different parts of the program and organize them like ;, (, {
+6. whitespace
+7. comments
+
+Example tokenization of simple piece of code
+int x = 10;
+int y = x + 5;
+y = y -2;
+int INT
+x IDENTIFIER
+= EQUAL
+10 INTEGER_LITERAL
+; SEMICOLON
+int INT
+y IDENTIFIER
+= EQUAL
+x IDENTIFIER
++ PLUS
+5 INTEGER_LITERAL
+; SEMICOLON
+y IDENTIFIER
+= EQUAL
+y IDENTIFIER
+- MINUS
+2 INTEGER_LITERAL
+; SEMICOLON
+x is an identifier because it is a variable that contains the literal and can be changed
+integer should be classified as identifier because integer is the name of the variable and not a word that we've defined in our programming language
+lexer doesnt know because it only divides the source code into tokens without understanding their relation
+we include an end_file token to signal to the lexer that it has reached the end of the program
+
+Besides just its type, tokens also carry attributes like its symbol-table pointer (for tokens like those of IDENTIFIER whose original lexeme need to be kept track of), and location in source code
+
+How does a lexer read the source code?
+this basically just reading character by character like that one leetcode question i forgot which it was but with extra steps
+Start: start of the current token its reading
+Cursor: the current index the lexer is reading
+it usually starts from index 0 at the start of source code
+we use a classification system based on the first letter of the token, like as a simplified classification, if its a whitespace its to be skipped, if its an operator symbol its an operator, if its a letter or _ its an identifier or keyword, ...
+
+Lexers also use lookahead because it may be inconclusive based on just the current symbol. like if we have = and ==, the lexer could use lookahead to determine which it actually is
+
+also remember that u can write without using spaces so u cant just use whitespace to determine the start and ends of individual tokens
+so how the lexer determines it? using certain rules for different types of tokens
+
+int x=10
+i 0
+x 4
+= 5
+1 6
+; 8
+9
+
+21
+[0, 21)
+the length of the string
+
+=
+=
+because == could be mistaken as = if we only took the first =
+
+a --> a doesnt seem to belong to any token other than identifier so it would be identifier until it reaches a whitespace or an invalid character, in which case we throw an error or something
+7 --> we dont allow numbers in identifiers im pretty sure so it would be integer literal until whitespace or invalid character
++ --> operator and produce token immediately
+; --> pretty sure semicolon is like operator and its token is produced immediately
+ --> produce the token that was being built before then move cursor by 1
+@ --> honestly i have no idea what this does
+
+player valid identifier
+player2 valid identifier
+_health valid identifier
+player_health valid identifier
+int valid keyword
+integer valid identifier
+12345 valid integer literal
+2player, 123abc valid integer literal and identifier? unless we introduce a malformed something error during parsing
+
+int Keywords
+player2 IDENTIFIER
+= EQUAL
+100 INTEGER Literals
+; SEMICOLON
+player2 IDENTIFIER
+= EQUAL
+player2 IDENTIFIER
+- MINUS
+10 INTEGER LITERAL
+; SEMICOLON
+END_OF_FILE
+
+error due to invalid character
+for now not probably during parsing
+no because every token is valid
+no because every token is valid
+
+IDENTIFIER
+score
+no
+consume + as its own token
+
+
+The parser's/syntactic analysis job is to check the grammar after the lexer has finished identifying the tokens in your source code. It checks the tokens against the grammar rules to determine whether they are logically valid and arranges them into a parse tree then an AST
+
+Abstract Syntax Tree
+this is a data structure resembling a tree that arranges our tokens into a hierarchy of nodes. it strips away any unnecessary details like whitespace and semicolons leaving us with only the useful stuff that we can then use later on if we want to analyze our code by traversing the tree Might wonder why a tree is used instead of some other data structure?
+Apparently programming expressions are hierarchical, its kinda like how the stack is a filo data structure because it makes sense if we think about how functions work
+
+So now we have a traversable ast that the interpreter can go through to evaluate the actual code, usually going from the child nodes to the parent nodes
+Example:
+int x = 10+2*8
+(This is a text file so bear with the diagram)
+Variable declaration-->addition-->10
+                               -->multiplication-->2
+                                                -->8
+
+Related terms and concepts
+- Finite state machine
+its in the name, a machine or a model or a function that has a finite number of states only being able to be one at a time and transitioning between states after given some input
+-Symbol table
+data structure used by the compiler to keep track of various identifiers and their attributes
