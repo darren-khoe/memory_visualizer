@@ -4,7 +4,7 @@
 #include <cctype>
 
 enum class Token{
-    INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, POWER, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
+    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, POWER, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
 };
 struct token_data{
     Token type;
@@ -32,8 +32,8 @@ class lexer{
                 break;
             }
         }
-        start = current;
         tokens.push_back({Token::INTEGER_LITERAL, src.substr(start, current-start), current_line, first_column});
+        start = current;
     }
 
     std::vector<token_data> tokenize(){
@@ -77,7 +77,9 @@ class lexer{
             }else if(std::isdigit(static_cast<unsigned char>(src[current]))){
                 tokenize_number();
             }else{
-            //return error after at the very last step (after finishing cases for each valid character)
+                tokens.clear();
+                tokens.push_back({Token::ERROR, "No", current_line, current_column});
+                return tokens;
             }
         }
         return tokens;
@@ -86,9 +88,10 @@ class lexer{
 
 int main(){
     lexer il;
-    il.src = "+   1 *;";
+    il.src = "123+\n4_56";
     std::vector<token_data> o = il.tokenize();
     for(int i=0; i<static_cast<int>(o.size()); i++){
-    std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<"\n";
+    std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<" "<<o[i].lexeme<<"\n";
     }
+    return 0;
 }

@@ -123,6 +123,18 @@ score
 no
 consume + as its own token
 
+enum class TokenType is a better representation because strings take up more memory and requires the parser to check the entire string for comparisions while enum classes store the states as values which is much faster
+
+struct allows us to bundle together similar groups of data which reduces the complexity of using 4 separate vectors
+
+source[current] returns the current index character while the latter returns the entire lexeme
+
+because we can store them all in the dynamically-sized vector, whereas making a fixed number of individual variables could lead to insufficient space and cluttered code
+
+because it expects an unsigned char argument
+source.size() returns 5
+source[1] returns e
+source.substr returns hel
 
 The parser's/syntactic analysis job is to check the grammar after the lexer has finished identifying the tokens in your source code. It checks the tokens against the grammar rules to determine whether they are logically valid and arranges them into a parse tree then an AST
 
