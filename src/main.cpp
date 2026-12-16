@@ -4,7 +4,7 @@
 #include <cctype>
 
 enum class Token{
-    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, POWER, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
+    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, DIVISION, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
 };
 struct token_data{
     Token type;
@@ -15,12 +15,54 @@ struct token_data{
 
 class lexer{
     public:
+    bool open = false;
     size_t current = 0;
     size_t start = 0;
     int current_line = 1;
     int current_column = 1;
     std::string src;
     std::vector<token_data> tokens;
+
+    void ignore_single_comments(){
+        current += 2;
+        current_column += 2;
+        while(current<src.size()){
+            if(src[current] == '\n'){
+                current++;
+                start = current;
+                current_line++;
+                current_column = 1;
+                break;
+            }
+            current++;
+            current_column++;
+        }
+    }
+
+    void ignore_multi_comments(){
+        int first_column = current_column;
+        int first_line = current_line;
+        current += 2;
+        current_column += 2;
+        while(current<src.size()){
+            if(src[current] == '\n'){
+                current_line++;
+                current_column = 1;
+                current++;
+            }else if(current+1<src.size() && src[current] == '*' && src[current+1] == '/'){
+                current_column += 2;
+                current += 2;
+                start = current;
+                return;
+            }else{
+                current++;
+                current_column++;
+            }
+        }
+        open = true;
+        current_column = first_column;
+        current_line = first_line;
+    }
 
     void tokenize_identifier_keyword(){
         int first_column = current_column;
@@ -53,6 +95,10 @@ class lexer{
     }
 
     std::vector<token_data> tokenize(){
+        current = 0;
+        current_line = 1;
+        current_column = 1;
+        open = false;
         tokens.clear();
        while(current<src.size()){
             if(src[current] == '+'){
@@ -86,10 +132,32 @@ class lexer{
                 current++;
                 start = current;
             }else if(src[current] == '='){
-                tokens.push_back({Token::EQUAL, "=", current_line, current_column});
-                current_column++;
-                current++;
+                if(current<src.size()-1 && src[current+1] == '='){
+                    tokens.push_back({Token::EQUALITY, "==", current_line, current_column});
+                    current_column += 2;
+                    current += 2;
+                }else{
+                    tokens.push_back({Token::EQUAL, "=", current_line, current_column});
+                    current++;
+                    current_column++;
+                }
                 start = current;
+            }else if(src[current] == '/'){
+                if(current<src.size()-1 && src[current+1] == '/'){
+                    ignore_single_comments();
+                }else if(current<src.size()-1 && src[current+1] == '*'){
+                    ignore_multi_comments();
+                    if(open){
+                        tokens.clear();
+                        tokens.push_back({Token::ERROR, "Open comment", current_line, current_column});
+                        return tokens;
+                    }
+                }else{
+                    tokens.push_back({Token::DIVISION, "/", current_line, current_column});
+                    current++;
+                    current_column++;
+                    start = current;
+                }
             }else if(std::isspace(static_cast<unsigned char>(src[current]))){
                 if(src[current] == '\t'){
                     current_column = int((current_column-1)/4)*4 + 5;
@@ -118,7 +186,7 @@ class lexer{
 
 int main(){
     lexer il;
-    il.src = "abc123+def456";
+    il.src = "/* sdb\njkd */ int x = 10";
     std::vector<token_data> o = il.tokenize();
     for(int i=0; i<static_cast<int>(o.size()); i++){
     std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<" "<<o[i].lexeme<<"\n";
