@@ -136,11 +136,56 @@ source.size() returns 5
 source[1] returns e
 source.substr returns hel
 
+lexer design format
+two pointers: current and start
+instead of going checking one by one every loop for every single case, use dedicated function that can execute in a single while run and return a token immediately
+
 The parser's/syntactic analysis job is to check the grammar after the lexer has finished identifying the tokens in your source code. It checks the tokens against the grammar rules to determine whether they are logically valid and arranges them into a parse tree then an AST
+
+consists of breaking up groups of tokens into more groups of tokens with a predefined meaning, called nonterminals which could again be broken up into more nonterminals or tokens/terminals
+example:
+variable_declaration := "int" IDENTIFIER "=" expression ";"
+variable_declaration nonterminal
+int terminal 
+IDENTIFIER terminal
+= terminal
+expression nonterminal
+; terminal
+
+int x = 10 + 5;
+the structure of a variable declaration is as follows
+"int" IDENTIFIER "=" expression ";"
+int is int, x is IDENTIFIER, = is =, 10 + 5 is expression, ; is ;
+
+int x = 10; is valid because it satisfies our grammar rule for variable declaration
+int = 10; is missing an identifier
+int x = ; is missing an expression
+x = 10; is valid because it is an assignment
+int x 10; is missing =
+
+program := statement*
+statement := variable_declaration || assignment
+variable_declaration := type IDENTIFIER "=" expression ";"
+type := "int"
+expression := INTEGER_LITERAL || INTEGER_LITERAL*INTEGER_LITERAL || INTEGER_LITERAL+INTEGER_LITERAL
+assignment := IDENTIFIER "=" expression ";"
+
+because the token sequence may be lexically valid but syntactically invalid, it also doesnt account for different orders of operations
 
 Abstract Syntax Tree
 this is a data structure resembling a tree that arranges our tokens into a hierarchy of nodes. it strips away any unnecessary details like whitespace and semicolons leaving us with only the useful stuff that we can then use later on if we want to analyze our code by traversing the tree Might wonder why a tree is used instead of some other data structure?
 Apparently programming expressions are hierarchical, its kinda like how the stack is a filo data structure because it makes sense if we think about how functions work
+
+10 + 5
+Binary expression (+) --> INTEGER_LITERAL(5)
+                      --> INTEGER_LITERAL(10)
+
+10 + 5 * 2
+Binary expression (+) --> INTEGER_LITERAL(10)
+                      --> Binary expression (*) --> INTEGER_LITERAL(5)
+                                                --> INTEGER_LITERAL(2)
+
+(10 + 5) * 2
 
 So now we have a traversable ast that the interpreter can go through to evaluate the actual code, usually going from the child nodes to the parent nodes
 Example:

@@ -186,7 +186,7 @@ class lexer{
 
 int main(){
     lexer il;
-    il.src = "/* sdb\njkd */ int x = 10";
+    il.src = "int x";
     std::vector<token_data> o = il.tokenize();
     for(int i=0; i<static_cast<int>(o.size()); i++){
     std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<" "<<o[i].lexeme<<"\n";
