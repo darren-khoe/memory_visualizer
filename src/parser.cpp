@@ -5,6 +5,16 @@
 #include <utility>
 #include <vector>
 
+enum class Token{
+    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, DIVISION, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
+};
+struct token_data{
+    Token type;
+    std::string lexeme;
+    int line;
+    int column;
+};
+
 std::vector<std::string> tokens;
 size_t current;
 
@@ -13,7 +23,7 @@ class expr{
     virtual ~expr() = default;
 };
 
-class integer_literal{
+class integer_literal : public expr{
     public:
     int value;
 
@@ -21,7 +31,7 @@ class integer_literal{
     value(val){}
 };
 
-class identifier{
+class identifier : public expr{
     public:
     std::string str;
 
@@ -32,8 +42,6 @@ class identifier{
 class binary_expression : public expr{
     public:
     char operation;
-    char left_paren;
-    char right_paren;
     std::unique_ptr<expr> left;
     std::unique_ptr<expr> right;
 
@@ -58,10 +66,108 @@ class initialization: public statement{
 
 class assignment: public statement{
     public:
-    std::string type;
     std::string identifier;
     std::unique_ptr<expr> expression;
 
-    assignment(std::string typel, std::string init, std::unique_ptr<expr>express):
-    type(typel), identifier(init), expression(std::move(express)){}
+    assignment(std::string init, std::unique_ptr<expr>express):
+    identifier(init), expression(std::move(express)){}
+};
+
+class Parser{
+    private:
+    const std::vector<token_data>& tokens;
+    size_t current = 0;
+
+    public:
+    const token_data& peek() const{
+        return tokens[current];
+    }
+
+    bool check(Token typel) const{
+        return peek().type == typel;
+    }
+
+    const token_data& advance(){
+        const token_data& token = peek();
+        if(check(Token::END_OF_FILE)){
+            return;
+            //end parsing
+        }
+        current++;
+        return token;
+    }
+
+    std::unique_ptr<expr> parse_factor(){
+        advance();
+        if(check(Token::INTEGER_LITERAL)){
+            return std::make_unique<integer_literal>(peek().lexeme);
+        }else if(check(Token::IDENTIFIER)){
+            return std::make_unique<identifier>(peek().lexeme);
+        }else if(check(Token::LEFT_PAREN)){
+            std::unique_ptr<expr> express = parse_expression();
+            if(check(Token::RIGHT_PAREN)){
+
+            }
+        }
+    }
+
+    std::unique_ptr<expr> parse_term(){
+        parse_factor();
+        if(check(Token::STAR) || check(Token::DIVISION)){
+            parse_factor();
+        }
+    }
+
+    std::unique_ptr<expr> parse_expression(){
+        std::unique_ptr<expr> left = parse_term();
+        if(check(Token::PLUS) || check(Token::MINUS)){
+            char oper = peek().lexeme[0];
+            std::unique_ptr<expr> right = parse_term();
+            std::unique_ptr<expr> express = std::make_unique<binary_expression>(oper, std::move(left), std::move(right));
+            advance();
+            if(check(Token::SEMICOLON)){
+                return express;
+            }
+        }
+    }
+
+    std::unique_ptr<statement> parse_initialization(){
+        advance();
+        std::string name = advance().lexeme;
+        if(check(Token::IDENTIFIER)){
+            advance();
+            if(check(Token::EQUAL)){
+                std::unique_ptr<expr> express = parse_expression();
+                if(check(Token::SEMICOLON)){
+                    return std::make_unique<initialization>("int", name, std::move(express));
+                }
+            }
+        }
+    }
+
+    std::unique_ptr<statement> parse_assignment(){
+        advance();
+        std::string name = advance().lexeme;
+        if(check(Token::EQUAL)){
+            std::unique_ptr<expr> express = parse_expression();
+            if(check(Token::SEMICOLON)){
+                return std::make_unique<assignment>(name, std::move(express));
+            }
+        }
+    }
+
+    std::unique_ptr<statement> parse_statement(){
+        if(check(Token::INT)){
+            parse_initialization();
+        }else if(check(Token::IDENTIFIER)){
+            parse_assignment();
+        }
+    }
+
+    std::vector<std::unique_ptr<statement>> parse_program(){
+        std::vector<std::unique_ptr<statement>> statements;
+        while(!check(Token::END_OF_FILE)){
+            statements.push_back(parse_statement());
+        }
+    }
 };
