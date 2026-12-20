@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <stdexcept>
 #include <vector>
 
 enum class Token{
@@ -79,8 +80,12 @@ class Parser{
     size_t current = 0;
 
     public:
+
+    Parser(const std::vector<token_data>& tokenn):
+    tokens(tokenn){}
+
     const token_data& peek() const{
-        return tokens[current];
+        return tokens.at(current);
     }
 
     bool check(Token typel) const{
@@ -90,8 +95,7 @@ class Parser{
     const token_data& advance(){
         const token_data& token = peek();
         if(check(Token::END_OF_FILE)){
-            return;
-            //end parsing
+            throw;
         }
         current++;
         return token;
@@ -100,35 +104,44 @@ class Parser{
     std::unique_ptr<expr> parse_factor(){
         advance();
         if(check(Token::INTEGER_LITERAL)){
-            return std::make_unique<integer_literal>(peek().lexeme);
+            return std::make_unique<integer_literal>(std::stoi(peek().lexeme));
         }else if(check(Token::IDENTIFIER)){
             return std::make_unique<identifier>(peek().lexeme);
         }else if(check(Token::LEFT_PAREN)){
             std::unique_ptr<expr> express = parse_expression();
             if(check(Token::RIGHT_PAREN)){
-
+                return express;
             }
+        }else{
+            throw std::runtime_error("Syntax Error");
         }
     }
 
     std::unique_ptr<expr> parse_term(){
-        parse_factor();
-        if(check(Token::STAR) || check(Token::DIVISION)){
-            parse_factor();
+        std::unique_ptr<expr> left = parse_factor();
+        std::unique_ptr<expr> right;
+        advance();
+        while(check(Token::STAR) || check(Token::DIVISION)){
+            char oper = peek().lexeme[0];
+            right = parse_factor();
+            std::unique_ptr<expr> express = std::make_unique<binary_expression>(oper, std::move(left), std::move(right));
+            left = std::move(express);
         }
+        return left;
     }
 
     std::unique_ptr<expr> parse_expression(){
         std::unique_ptr<expr> left = parse_term();
-        if(check(Token::PLUS) || check(Token::MINUS)){
+        std::unique_ptr<expr> right;
+        advance();
+        while(check(Token::PLUS) || check(Token::MINUS)){
             char oper = peek().lexeme[0];
-            std::unique_ptr<expr> right = parse_term();
+            right = parse_term();
             std::unique_ptr<expr> express = std::make_unique<binary_expression>(oper, std::move(left), std::move(right));
+            left = std::move(express);
             advance();
-            if(check(Token::SEMICOLON)){
-                return express;
-            }
         }
+        return left;
     }
 
     std::unique_ptr<statement> parse_initialization(){
@@ -143,6 +156,7 @@ class Parser{
                 }
             }
         }
+        throw std::runtime_error("Syntax Error");
     }
 
     std::unique_ptr<statement> parse_assignment(){
@@ -154,13 +168,14 @@ class Parser{
                 return std::make_unique<assignment>(name, std::move(express));
             }
         }
+        throw std::runtime_error("Syntax Error");
     }
 
     std::unique_ptr<statement> parse_statement(){
         if(check(Token::INT)){
-            parse_initialization();
+            return parse_initialization();
         }else if(check(Token::IDENTIFIER)){
-            parse_assignment();
+            return parse_assignment();
         }
     }
 
@@ -169,5 +184,6 @@ class Parser{
         while(!check(Token::END_OF_FILE)){
             statements.push_back(parse_statement());
         }
+        return statements;
     }
 };
