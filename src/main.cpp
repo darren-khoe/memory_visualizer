@@ -271,9 +271,11 @@ class Parser{
     std::unique_ptr<expr> parse_factor(){
         if(check(Token::INTEGER_LITERAL)){
             const token_data& token = advance();
+            std::cout<<std::stoi(token.lexeme);
             return std::make_unique<integer_literal>(std::stoi(token.lexeme));
         }else if(check(Token::IDENTIFIER)){
             const token_data& token = advance();
+            std::cout<<token.lexeme;
             return std::make_unique<identifier>(token.lexeme);
         }else if(check(Token::LEFT_PAREN)){
             advance();
@@ -291,6 +293,7 @@ class Parser{
         std::unique_ptr<expr> right;
         while(check(Token::STAR) || check(Token::DIVISION)){
             char oper = advance().lexeme[0];
+            std::cout<<oper;
             right = parse_factor();
             std::unique_ptr<expr> express = std::make_unique<binary_expression>(oper, std::move(left), std::move(right));
             left = std::move(express);
@@ -303,6 +306,7 @@ class Parser{
         std::unique_ptr<expr> right;
         while(check(Token::PLUS) || check(Token::MINUS)){
             char oper = advance().lexeme[0];
+            std::cout<<oper;
             right = parse_term();
             std::unique_ptr<expr> express = std::make_unique<binary_expression>(oper, std::move(left), std::move(right));
             left = std::move(express);
@@ -357,26 +361,36 @@ class Parser{
     }
 };
 
+void traverse_expression(std::unique_ptr<expr>& expression){
+    if(auto* express = dynamic_cast<binary_expression*>(expression.get())){
+        std::cout<<express->operation;
+        traverse_expression(express->left);
+        traverse_expression(express->right);
+    }else if(auto* express = dynamic_cast<integer_literal*>(expression.get())){
+        std::cout<<express->value;
+    }else if(auto* express = dynamic_cast<identifier*>(expression.get())){
+        std::cout<<express->str;
+    }
+}
+
+void traverse_statement(std::unique_ptr<statement>& statements){
+    if(auto* init = dynamic_cast<initialization*>(statements.get())){
+        std::cout<<init->type;
+        std::cout<<init->identifier;
+        traverse_expression(init->expression);
+    }else if(auto* assign = dynamic_cast<assignment*>(statements.get())){
+        std::cout<<assign->identifier;
+        traverse_expression(assign->expression);
+    }
+}
 
 int main(){
     lexer il;
-    il.src = "int x = 10*5;";
+    il.src = "int x = 10*5+(2/6);";
     std::vector<token_data> o = il.tokenize();
     Parser parser(o);
     for(int i=0; i<static_cast<int>(o.size()); i++){
     std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<" "<<o[i].lexeme<<"\n";
     }
     std::vector<std::unique_ptr<statement>> parsed = parser.parse_program();
-    for(size_t i=0; i<parsed.size(); i++){
-        if(auto* init = dynamic_cast<initialization*>(parsed[i].get())){
-            std::cout<<init->type<<"\n"<<init->identifier;
-            std::unique_ptr<expr> express = std::move(init->expression);
-            if(dynamic_cast<binary_expression*>(express.get()) != nullptr){
-                std::cout<<dynamic_cast<binary_expression*>(express.get())->operation;
-            }
-        }
-        if(auto* init = dynamic_cast<assignment*>(parsed[i].get())){
-            std::cout<<init->identifier;
-        }
-    }
 }
