@@ -1,14 +1,6 @@
-#pragma once
-
-#include <lexer.hpp>
-#include <parser.hpp>
-#include <expressions.hpp>
-#include <statements.hpp>
-#include <memory>
-#include <string>
+#include "parser.hpp"
 #include <utility>
 #include <stdexcept>
-#include <vector>
 
 Parser::Parser(const std::vector<token_data>& token):
 tokens(token){}

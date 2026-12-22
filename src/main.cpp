@@ -6,10 +6,8 @@
 #include <utility>
 #include <stdexcept>
 
-#include <lexer.hpp>
-#include <parser.hpp>
-#include <expressions.hpp>
-#include <statements.hpp>
+#include "parser/parser.hpp"
+#include "lexer/lexer.hpp"
 
 int main(){
     lexer il;

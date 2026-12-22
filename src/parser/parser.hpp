@@ -2,7 +2,10 @@
 
 #include <memory>
 #include <vector>
-#include <lexer.hpp>
+#include <string>
+#include "../lexer/lexer.hpp"
+#include "../ast/expressions.hpp"
+#include "../ast/statements.hpp"
 
 class Parser{
     private:
