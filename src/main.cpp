@@ -284,7 +284,6 @@ class Parser{
             }
         }
         throw std::runtime_error("Syntax Error factor");
-        
     }
 
     std::unique_ptr<expr> parse_term(){
@@ -315,12 +314,14 @@ class Parser{
         advance();
         if(check(Token::IDENTIFIER)){
             std::string name = advance().lexeme;
+            std::unique_ptr<expr> express;
             if(check(Token::EQUAL)){
-                std::unique_ptr<expr> express = parse_expression();
-                if(check(Token::SEMICOLON)){
-                    advance();
-                    return std::make_unique<initialization>("int", name, std::move(express));
-                }
+                advance();
+                express = parse_expression();
+            }
+            if(check(Token::SEMICOLON)){
+                advance();
+                return std::make_unique<initialization>("int", name, std::move(express));
             }
         }
         throw std::runtime_error("Syntax Error initialization");
@@ -359,11 +360,23 @@ class Parser{
 
 int main(){
     lexer il;
-    il.src = "int x = 10;";
+    il.src = "int x = 10*5;";
     std::vector<token_data> o = il.tokenize();
     Parser parser(o);
     for(int i=0; i<static_cast<int>(o.size()); i++){
     std::cout<<static_cast<int>(o[i].type)<<o[i].line<<o[i].column<<" "<<o[i].lexeme<<"\n";
     }
-    auto ast = parser.parse_program();
+    std::vector<std::unique_ptr<statement>> parsed = parser.parse_program();
+    for(size_t i=0; i<parsed.size(); i++){
+        if(auto* init = dynamic_cast<initialization*>(parsed[i].get())){
+            std::cout<<init->type<<"\n"<<init->identifier;
+            std::unique_ptr<expr> express = std::move(init->expression);
+            if(dynamic_cast<binary_expression*>(express.get()) != nullptr){
+                std::cout<<dynamic_cast<binary_expression*>(express.get())->operation;
+            }
+        }
+        if(auto* init = dynamic_cast<assignment*>(parsed[i].get())){
+            std::cout<<init->identifier;
+        }
+    }
 }

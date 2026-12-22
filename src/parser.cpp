@@ -144,12 +144,13 @@ class Parser{
         advance();
         if(check(Token::IDENTIFIER)){
             std::string name = advance().lexeme;
+            std::unique_ptr<expr> express;
             if(check(Token::EQUAL)){
-                std::unique_ptr<expr> express = parse_expression();
-                if(check(Token::SEMICOLON)){
-                    advance();
-                    return std::make_unique<initialization>("int", name, std::move(express));
-                }
+                express = parse_expression();
+            }
+            if(check(Token::SEMICOLON)){
+                advance();
+                return std::make_unique<initialization>("int", name, std::move(express));
             }
         }
         throw std::runtime_error("Syntax Error");
