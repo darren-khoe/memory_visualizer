@@ -10,7 +10,10 @@
                 "-Wextra",
                 "-Wpedantic",
                 "-g",
-                "${file}",
+                "${workspaceFolder}\\src\\main.cpp",
+                "${workspaceFolder}\\src\\lexer\\lexer.cpp",
+                "${workspaceFolder}\\src\\parser\\parser.cpp",
+                "${workspaceFolder}\\src\\ast\\ast_visualiser.cpp",
                 "-o",
                 "${workspaceFolder}\\memory_visualizer.exe"
             ],

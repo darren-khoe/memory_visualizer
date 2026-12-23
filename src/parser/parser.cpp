@@ -1,5 +1,6 @@
 #include "parser.hpp"
 #include <utility>
+#include <iostream>
 #include <stdexcept>
 
 Parser::Parser(const std::vector<token_data>& token):
@@ -36,8 +37,7 @@ std::unique_ptr<expr> Parser::parse_factor(){
             return express;
         }
     }
-    throw std::runtime_error("Syntax Error");
-    
+    throw std::runtime_error("Syntax Error f");
 }
 
 std::unique_ptr<expr> Parser::parse_term(){
@@ -70,6 +70,7 @@ std::unique_ptr<statement> Parser::parse_initialization(){
         std::string name = advance().lexeme;
         std::unique_ptr<expr> express;
         if(check(Token::EQUAL)){
+            advance();
             express = parse_expression();
         }
         if(check(Token::SEMICOLON)){
@@ -77,19 +78,20 @@ std::unique_ptr<statement> Parser::parse_initialization(){
             return std::make_unique<initialization>("int", name, std::move(express));
         }
     }
-    throw std::runtime_error("Syntax Error");
+    throw std::runtime_error("Syntax Error i");
 }
 
 std::unique_ptr<statement> Parser::parse_assignment(){
     std::string name = advance().lexeme;
     if(check(Token::EQUAL)){
+        advance();
         std::unique_ptr<expr> express = parse_expression();
         if(check(Token::SEMICOLON)){
             advance();
             return std::make_unique<assignment>(name, std::move(express));
         }
     }
-    throw std::runtime_error("Syntax Error");
+    throw std::runtime_error("Syntax Error a");
 }
 
 std::unique_ptr<statement> Parser::parse_statement(){
@@ -98,7 +100,7 @@ std::unique_ptr<statement> Parser::parse_statement(){
     }else if(check(Token::IDENTIFIER)){
         return parse_assignment();
     }
-    throw std::runtime_error("Syntax Error");
+    throw std::runtime_error("Syntax Error s");
 }
 
 std::vector<std::unique_ptr<statement>> Parser::parse_program(){

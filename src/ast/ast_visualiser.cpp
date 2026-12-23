@@ -1,5 +1,4 @@
 #include <iostream>
-#include <vector>
 #include "ast_visualiser.hpp"
 
 void AST_visualizer::visualize(const std::vector<std::unique_ptr<statement>>& statements){
@@ -11,11 +10,14 @@ void AST_visualizer::visualize(const std::vector<std::unique_ptr<statement>>& st
 void AST_visualizer::visualize_statement(const statement& stmt){
     if(const auto* init = dynamic_cast<const initialization*>(&stmt)){
         std::cout<<"Initialization: "<<init->type<<init->identifier;
-        visualize_expression(*init->expression);
+        if(init->expression!=nullptr){
+            visualize_expression(*init->expression);
+        }
     }else if(const auto* init = dynamic_cast<const assignment*>(&stmt)){
         std::cout<<"Assignment: "<<init->identifier;
-
-        visualize_expression(*init->expression);
+        if(init->expression!=nullptr){
+            visualize_expression(*init->expression);
+        }
     }
 }
 
