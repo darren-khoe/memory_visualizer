@@ -31,12 +31,8 @@ int main(){
     ImGui_ImplOpenGL3_Init("#version 330");
     glfwSwapInterval(1);
     static char source_code[4096] = "int x = 10;\nint y = x + 5;";
-    lexer l;
-    l.src = source_code;
-    auto tokens = l.tokenize();
-    Parser p(tokens);
-    auto parsed = p.parse_program();
     AST_visualizer ast;
+    std::vector<std::unique_ptr<statement>> parsed;
    
     std::string status = "Waiting for input";
     while(!glfwWindowShouldClose(window)){
@@ -50,8 +46,9 @@ int main(){
         if(ImGui::Button("Generate AST")){
             std::cout<<"Generate button pressed\n";
             try{
+                lexer l;
                 l.src = source_code;
-                tokens = l.tokenize();
+                auto tokens = l.tokenize();
                 Parser p(tokens);
                 parsed = p.parse_program();
                 ast.visualize(parsed);
