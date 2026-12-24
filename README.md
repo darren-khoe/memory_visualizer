@@ -1,15 +1,15 @@
-##AST Visualiser
+## AST Visualiser
 
 AST Visualiser is a C++ application that allows you to type in C++ source code and organises it into a visual Abstract Syntax Tree.
 The current version (V1.0.0) includes a lexer, parser, and graphical AST renderer using Dear ImGui.
 Currently only supports integer initialization and assignment, with more data types and statements in development.
 
-#Features
+# Features
 -Source code tokenization
 -Expression and statement parsing
 -Visual AST representation
 
-#How to Run
+# How to Run
 1. Extract the ZIP file provided in the latest release
 2. Keep executable and DLL files together
 3. Run ast_visualiser_release.exe
