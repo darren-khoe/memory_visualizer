@@ -4,7 +4,7 @@
             "name": "C/C++: gcc.exe build and debug active file",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}\\memory_visualizer.exe",
+            "program": "${workspaceFolder}\\ast_visualiser.exe",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

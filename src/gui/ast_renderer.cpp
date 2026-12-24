@@ -24,7 +24,9 @@ VisualNode AST_renderer::convert_statement(const statement& statements){
     VisualNode node;
     if(const auto* state = dynamic_cast<const initialization*>(&statements)){
         node.label = "Initialization: " + state->type + " " + state->identifier;
-        node.children.push_back(convert_expression(*state->expression));
+        if(state->expression!=nullptr){
+            node.children.push_back(convert_expression(*state->expression));
+        }
         return node;
     }else if(const auto* state = dynamic_cast<const assignment*>(&statements)){
         node.label = "Assignment: " + state->identifier;
@@ -65,7 +67,7 @@ void AST_renderer::position_node(VisualNode& node, float x, float y){
         float child_width = calculate_subtree_width(child);
         left_x += child_width/2;
         position_node(child, left_x, y + 100);
-        left_x += 40;
+        left_x += 40 + child_width;
     }
 }
 
