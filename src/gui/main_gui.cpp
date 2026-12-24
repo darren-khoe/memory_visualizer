@@ -59,9 +59,9 @@ int main(){
             }
         }
         ImGui::Text("Status: %s", status.c_str());
-        ImGui::BeginChild("ASTCanvas", ImVec2(std::max(1280.0f, renderer.calculate_subtree_width(tree) + 1280.0f), 1000), true);
+        ImGui::BeginChild("ASTCanvas", ImVec2(renderer.calculate_subtree_width(tree) + 200, renderer.calculate_subtree_depth(tree, 1, 1)*100));
         ImVec2 origin = ImGui::GetCursorScreenPos();
-        origin.x += std::max(1280.0f, renderer.calculate_subtree_width(tree))/2;
+        origin.x += 100 + renderer.calculate_subtree_width(tree)/2;
         origin.y += 50;
         if(!tree.label.empty()){
             ImDrawList* draw_list = ImGui::GetWindowDrawList();

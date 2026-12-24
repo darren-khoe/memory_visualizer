@@ -48,7 +48,7 @@ VisualNode AST_renderer::convert_program(const std::vector<std::unique_ptr<state
 float AST_renderer::calculate_subtree_width(const VisualNode& node){
     float sum = 0;
     if(node.children.empty()){
-        return 140;
+        return 140.0f;
     }else{
         for(const auto& child: node.children){
             sum += calculate_subtree_width(child);
@@ -56,6 +56,25 @@ float AST_renderer::calculate_subtree_width(const VisualNode& node){
         sum += (node.children.size()-1)*40;
     }
     return std::max(sum, 140.0f);
+}
+
+float AST_renderer::calculate_subtree_depth(const VisualNode& node, float depth, float max_depth){
+    float max_dept;
+    if(node.children.empty()){
+        if(depth>max_depth){
+            return depth;
+        }else{
+            return max_depth;
+        }
+    }else{
+        for(const auto& child: node.children){
+            max_dept = calculate_subtree_depth(child, depth + 1, max_depth);
+            if(max_dept>max_depth){
+                max_depth = max_dept;
+            }
+        }
+    }
+    return max_dept;
 }
 
 void AST_renderer::position_node(VisualNode& node, float x, float y){
@@ -66,7 +85,7 @@ void AST_renderer::position_node(VisualNode& node, float x, float y){
         float child_width = calculate_subtree_width(child);
         left_x += child_width/2;
         position_node(child, left_x, y + 100);
-        left_x += 40 + child_width;
+        left_x += 40 + child_width/2;
     }
 }
 

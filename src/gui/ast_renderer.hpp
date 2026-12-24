@@ -17,8 +17,13 @@ class AST_renderer{
     
     public:
     VisualNode convert_program(const std::vector<std::unique_ptr<statement>>& statements);
+
     float calculate_subtree_width(const VisualNode& node);
+
+    float calculate_subtree_depth(const VisualNode& node, float depth, float max_depth);
+
     void position_node(VisualNode& node, float x, float y);
+
     VisualNode build_tree(const std::vector<std::unique_ptr<statement>>& statements);
 
     void draw_tree(const VisualNode& node, ImDrawList* draw_list, ImVec2 origin, const float node_width, const float node_height);
