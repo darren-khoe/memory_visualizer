@@ -47,7 +47,6 @@ int main(){
         ImGui::Text("Welcome to the AST Visualiser");
         ImGui::InputTextMultiline("##SourceCode", source_code, sizeof(source_code), ImVec2(-1, 300));
         if(ImGui::Button("Generate AST")){
-            std::cout<<"Generate button pressed\n";
             try{
                 lexer l;
                 l.src = source_code;

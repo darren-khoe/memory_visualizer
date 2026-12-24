@@ -61,7 +61,6 @@ float AST_renderer::calculate_subtree_width(const VisualNode& node){
 void AST_renderer::position_node(VisualNode& node, float x, float y){
     node.x = x;
     node.y = y;
-    std::cout<<node.label<<" "<<std::to_string(node.x)<<" "<<std::to_string(node.y)<<"\n";
     float left_x = x - calculate_subtree_width(node)/2;
     for(auto& child : node.children){
         float child_width = calculate_subtree_width(child);
