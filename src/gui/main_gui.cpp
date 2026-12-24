@@ -1,6 +1,7 @@
 #include <iostream>
 #include "lexer/lexer.hpp"
 #include "parser/parser.hpp"
+#include "ast_renderer.hpp"
 #include "ast/ast_visualiser.hpp"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -31,9 +32,11 @@ int main(){
     ImGui_ImplOpenGL3_Init("#version 330");
     glfwSwapInterval(1);
     static char source_code[4096] = "int x = 10;\nint y = x + 5;";
-    AST_visualizer ast;
     std::vector<std::unique_ptr<statement>> parsed;
-   
+    VisualNode tree;
+    AST_renderer renderer;
+    constexpr float node_width = 140.0f;
+    constexpr float node_height = 50.0f;
     std::string status = "Waiting for input";
     while(!glfwWindowShouldClose(window)){
         glfwPollEvents();
@@ -51,12 +54,21 @@ int main(){
                 auto tokens = l.tokenize();
                 Parser p(tokens);
                 parsed = p.parse_program();
-                ast.visualize(parsed);
+                tree = renderer.build_tree(parsed);
             }catch(const std::exception& e){
                 status = e.what();
             }
         }
         ImGui::Text("Status: %s", status.c_str());
+        ImGui::BeginChild("ASTCanvas", ImVec2(0, 400), true);
+        ImVec2 origin = ImGui::GetCursorScreenPos();
+        origin.x += 300;
+        origin.y += 50;
+        if(!tree.label.empty()){
+            ImDrawList* draw_list = ImGui::GetWindowDrawList();
+            renderer.draw_tree(tree, draw_list, origin, node_width, node_height);
+        }
+        ImGui::EndChild();
         ImGui::End();
         ImGui::Render();
 

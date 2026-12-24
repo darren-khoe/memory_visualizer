@@ -1,6 +1,7 @@
 #include "ast_renderer.hpp"
 #include <algorithm>
 #include <stdexcept>
+#include <iostream>
 
 VisualNode AST_renderer::convert_expression(const expr& expression){
     VisualNode node;
@@ -34,7 +35,8 @@ VisualNode AST_renderer::convert_statement(const statement& statements){
 }
 
 VisualNode AST_renderer::convert_program(const std::vector<std::unique_ptr<statement>>& statements){
-    VisualNode node("Program");
+    VisualNode node;
+    node.label = "Program";
     for(const auto& stmt: statements){
         node.children.push_back(convert_statement(*stmt));
     }
@@ -57,11 +59,51 @@ float AST_renderer::calculate_subtree_width(const VisualNode& node){
 void AST_renderer::position_node(VisualNode& node, float x, float y){
     node.x = x;
     node.y = y;
+    std::cout<<node.label<<" "<<std::to_string(node.x)<<" "<<std::to_string(node.y)<<"\n";
     float left_x = x - calculate_subtree_width(node)/2;
     for(auto& child : node.children){
         float child_width = calculate_subtree_width(child);
         left_x += child_width/2;
         position_node(child, left_x, y + 100);
         left_x += 40;
+    }
+}
+
+VisualNode AST_renderer::build_tree(const std::vector<std::unique_ptr<statement>>& statements){
+    VisualNode root = convert_program(statements);
+    position_node(root, 0.0f, 0.0f);
+    return root;
+}
+
+ImVec2 AST_renderer::to_screen_coordinates(const VisualNode& node, ImVec2 origin){
+    return ImVec2(node.x + origin.x, node.y + origin.y);
+}
+
+void AST_renderer::draw_tree(const VisualNode& node, ImDrawList* draw_list, ImVec2 origin, const float node_width, const float node_height){
+    draw_edge(node, draw_list, origin, node_height);
+    draw_node(node, draw_list, origin, node_width, node_height);
+}
+
+void AST_renderer::draw_node(const VisualNode& node, ImDrawList* draw_list, ImVec2 origin, const float node_width, const float node_height){
+    ImVec2 screen_pos(to_screen_coordinates(node, origin));
+    ImVec2 top_left(screen_pos.x - node_width/2, screen_pos.y - node_height/2);
+    ImVec2 bottom_right(screen_pos.x + node_width/2, screen_pos.y + node_height/2);
+    draw_list->AddRectFilled(top_left, bottom_right, IM_COL32(60, 100, 180, 255));
+    ImVec2 text_size = ImGui::CalcTextSize(node.label.c_str());
+    ImVec2 text_position(screen_pos.x - text_size.x/2, screen_pos.y - text_size.y/2);
+    draw_list->AddText(text_position, IM_COL32(255, 255, 255, 255), node.label.c_str());
+    for(const auto& child:node.children){
+        draw_node(child, draw_list, origin, node_width, node_height);
+    }
+}
+
+void AST_renderer::draw_edge(const VisualNode& node, ImDrawList* draw_list, ImVec2 origin, const float node_height){
+    ImVec2 parent_pos = to_screen_coordinates(node, origin);
+    for(const auto& child:node.children){
+        ImVec2 child_pos = to_screen_coordinates(child, origin);
+        ImVec2 start(parent_pos.x, parent_pos.y + node_height/2);
+        ImVec2 end(child_pos.x, child_pos.y - node_height/2);
+        draw_list->AddLine(start, end, IM_COL32(150, 150, 150, 255), 2.0f);
+        draw_edge(child, draw_list, origin, node_height);
     }
 }
