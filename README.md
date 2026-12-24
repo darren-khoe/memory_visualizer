@@ -10,7 +10,7 @@ Currently only supports integer initialization and assignment, with more data ty
 -Visual AST representation
 
 # How to Run
-1. Extract the ZIP file provided in the latest release
+1. Extract the ZIP file provided in the latest release at https://github.com/darren-khoe/memory_visualizer/releases/edit/V1.0.0
 2. Keep executable and DLL files together
 3. Run ast_visualiser_release.exe
 
