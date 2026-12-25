@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <cctype>
+#include <iostream>
 
 void lexer::ignore_single_comments(){
     current += 2;
@@ -55,6 +56,8 @@ void lexer::tokenize_identifier_keyword(){
     }
     if(src.substr(start, current-start) == "int"){
         tokens.push_back({Token::INT, "int", current_line, first_column});
+    }else if(src.substr(start, current-start) == "string"){
+        tokens.push_back({Token::STRING, "string", current_line, first_column});
     }else{
         tokens.push_back({Token::IDENTIFIER, src.substr(start, current-start), current_line, first_column});
     }
@@ -64,13 +67,29 @@ void lexer::tokenize_identifier_keyword(){
 void lexer::tokenize_number(){
     int first_column = current_column;
     while(current<src.size()){
-        if(not std::isdigit(static_cast<unsigned char>(src[current]))){
+        if(!std::isdigit(static_cast<unsigned char>(src[current]))){
             break;
         }
         current++;
         current_column++;
     }
     tokens.push_back({Token::INTEGER_LITERAL, src.substr(start, current-start), current_line, first_column});
+    start = current;
+}
+
+void lexer::tokenize_string(){
+    int first_column = current_column;
+    while(current<src.size()){
+        std::cout<<src[current];
+        current++;
+        current_column++;
+        if(src[current] == '"'){
+            current++;
+            current_column++;
+            break;
+        }
+    }
+    tokens.push_back({Token::STRING_LITERAL, src.substr(start + 1, current-start-2), current_line, first_column});
     start = current;
 }
 
@@ -153,6 +172,8 @@ std::vector<token_data> lexer::tokenize(){
             tokenize_number();
         }else if(std::isalpha(static_cast<unsigned char>(src[current])) or src[current] == '_'){
             tokenize_identifier_keyword();
+        }else if(src[current] == '"'){
+            tokenize_string();
         }else{
             tokens.clear();
             tokens.push_back({Token::ERROR, "No", current_line, current_column});

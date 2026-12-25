@@ -23,7 +23,10 @@ const token_data& Parser::advance(){
 }
 
 std::unique_ptr<expr> Parser::parse_factor(){
-    if(check(Token::INTEGER_LITERAL)){
+    if(check(Token::STRING_LITERAL)){
+        const token_data& token = advance();
+        return std::make_unique<string_literal>(token.lexeme);
+    }else if(check(Token::INTEGER_LITERAL)){
         const token_data& token = advance();
         return std::make_unique<integer_literal>(std::stoi(token.lexeme));
     }else if(check(Token::IDENTIFIER)){
@@ -65,7 +68,7 @@ std::unique_ptr<expr> Parser::parse_expression(){
 }
 
 std::unique_ptr<statement> Parser::parse_initialization(){
-    advance();
+    std::string type = advance().lexeme;
     if(check(Token::IDENTIFIER)){
         std::string name = advance().lexeme;
         std::unique_ptr<expr> express;
@@ -75,7 +78,7 @@ std::unique_ptr<statement> Parser::parse_initialization(){
         }
         if(check(Token::SEMICOLON)){
             advance();
-            return std::make_unique<initialization>("int", name, std::move(express));
+            return std::make_unique<initialization>(type, name, std::move(express));
         }
     }
     throw std::runtime_error("Syntax Error i");
@@ -95,7 +98,7 @@ std::unique_ptr<statement> Parser::parse_assignment(){
 }
 
 std::unique_ptr<statement> Parser::parse_statement(){
-    if(check(Token::INT)){
+    if(check(Token::INT) || check(Token::STRING)){
         return parse_initialization();
     }else if(check(Token::IDENTIFIER)){
         return parse_assignment();

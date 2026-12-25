@@ -3,7 +3,7 @@
 #include <vector>
 
 enum class Token{
-    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, DIVISION, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE
+    ERROR, INT, IDENTIFIER, INTEGER_LITERAL, EQUAL, EQUALITY, PLUS, MINUS, STAR, DIVISION, SEMICOLON, LEFT_PAREN, RIGHT_PAREN, END_OF_FILE, STRING, STRING_LITERAL
 };
 struct token_data{
     Token type;
@@ -26,5 +26,6 @@ class lexer{
     void ignore_multi_comments();
     void tokenize_identifier_keyword();
     void tokenize_number();
+    void tokenize_string();
     std::vector<token_data> tokenize();
 };

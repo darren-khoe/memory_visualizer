@@ -6,6 +6,14 @@ class expr{
     virtual ~expr() = default;
 };
 
+class string_literal : public expr{
+    public:
+    std::string str;
+
+    string_literal(std::string st):
+    str(st){};
+};
+
 class integer_literal : public expr{
     public:
     int value;
