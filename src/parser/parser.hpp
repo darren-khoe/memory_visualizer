@@ -6,6 +6,7 @@
 #include "../lexer/lexer.hpp"
 #include "../ast/expressions.hpp"
 #include "../ast/statements.hpp"
+#include "type/type.hpp"
 
 class Parser{
     private:

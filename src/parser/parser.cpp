@@ -32,6 +32,9 @@ std::unique_ptr<expr> Parser::parse_factor(){
     }else if(check(Token::IDENTIFIER)){
         const token_data& token = advance();
         return std::make_unique<identifier>(token.lexeme);
+    }else if(check(Token::FLOAT_LITERAL)){
+        const token_data& token = advance();
+        return std::make_unique<float_literal>(std::stof(token.lexeme));
     }else if(check(Token::LEFT_PAREN)){
         advance();
         std::unique_ptr<expr> express = parse_expression();
@@ -98,7 +101,7 @@ std::unique_ptr<statement> Parser::parse_assignment(){
 }
 
 std::unique_ptr<statement> Parser::parse_statement(){
-    if(check(Token::INT) || check(Token::STRING)){
+    if(check(Token::INT) || check(Token::STRING) || check(Token::FLOAT)){
         return parse_initialization();
     }else if(check(Token::IDENTIFIER)){
         return parse_assignment();

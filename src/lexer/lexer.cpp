@@ -3,6 +3,7 @@
 #include <vector>
 #include <cctype>
 #include <iostream>
+#include <stdexcept>
 
 void lexer::ignore_single_comments(){
     current += 2;
@@ -58,7 +59,10 @@ void lexer::tokenize_identifier_keyword(){
         tokens.push_back({Token::INT, "int", current_line, first_column});
     }else if(src.substr(start, current-start) == "string"){
         tokens.push_back({Token::STRING, "string", current_line, first_column});
-    }else{
+    }else if(src.substr(start, current-start) == "float"){
+        tokens.push_back({Token::FLOAT, "float", current_line, first_column});
+    }
+    else{
         tokens.push_back({Token::IDENTIFIER, src.substr(start, current-start), current_line, first_column});
     }
     start = current;
@@ -66,14 +70,27 @@ void lexer::tokenize_identifier_keyword(){
 
 void lexer::tokenize_number(){
     int first_column = current_column;
+    bool isfloat = false;
     while(current<src.size()){
         if(!std::isdigit(static_cast<unsigned char>(src[current]))){
-            break;
+            if(src[current] == '.'){
+                if(!isfloat){
+                    isfloat = true;
+                }else{
+                    throw std::runtime_error("Extra dot");
+                }
+            }else{
+                break;
+            }
         }
         current++;
         current_column++;
     }
-    tokens.push_back({Token::INTEGER_LITERAL, src.substr(start, current-start), current_line, first_column});
+    if(isfloat){
+        tokens.push_back({Token::FLOAT_LITERAL, src.substr(start, current-start), current_line, first_column});
+    }else{
+        tokens.push_back({Token::INTEGER_LITERAL, src.substr(start, current-start), current_line, first_column});
+    }
     start = current;
 }
 

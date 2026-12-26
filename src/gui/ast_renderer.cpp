@@ -19,6 +19,9 @@ VisualNode AST_renderer::convert_expression(const expr& expression){
     }else if(const auto* express = dynamic_cast<const identifier*>(&expression)){
         node.label = "Identifier: " + express->str;
         return node;
+    }else if(const auto* express = dynamic_cast<const float_literal*>(&expression)){
+        node.label = "Float: " + std::to_string(express->value);
+        return node;
     }
     throw std::runtime_error("Unsupported expression node");
 }
