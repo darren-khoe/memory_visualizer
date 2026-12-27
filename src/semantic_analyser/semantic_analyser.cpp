@@ -76,4 +76,5 @@ Type semantic_analyser::analyse_expression(const expr& expression){
             throw std::runtime_error("Variable not declared");
         }
     }
+    throw std::runtime_error("Unsupported expression");
 }
