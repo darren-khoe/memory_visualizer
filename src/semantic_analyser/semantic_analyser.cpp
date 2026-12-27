@@ -3,6 +3,10 @@
 void semantic_analyser::match_statement(const Type& type1, const Type& type2){
     if(type1 == Type::INTEGER && type2 == Type::INTEGER){
         return;
+    }else if((type1 == Type::INTEGER && type2 == Type::FLOAT) || (type1 == Type::FLOAT && type2 == Type::INTEGER)){
+        return;
+    }else if(type1 == Type::FLOAT && type2 == Type::FLOAT){
+        return;
     }else if(type1 == Type::STRING && type2 == Type::STRING){
         return;
     }
@@ -32,7 +36,7 @@ void semantic_analyser::analyse_statement(const statement& statements){
         auto it = data.find(stmt->identifier);
         if(it != data.end()){
             Type expression_type = analyse_expression(*stmt->expression);
-            match_statement(string_to_type(it->second), expression_type);
+            match_statement(it->second, expression_type);
             return;
         }else{
             throw std::runtime_error("Variable not declared");
@@ -42,7 +46,7 @@ void semantic_analyser::analyse_statement(const statement& statements){
         if(it == data.end()){
             if(stmt->expression != nullptr){
                 Type expression_type = analyse_expression(*stmt->expression);
-                match_statement(string_to_type(stmt->type), expression_type);
+                match_statement(stmt->type, expression_type);
             }
             data.insert({stmt->identifier, stmt->type});
         }else{
@@ -62,10 +66,12 @@ Type semantic_analyser::analyse_expression(const expr& expression){
         return Type::INTEGER;
     }else if(const auto* express = dynamic_cast<const string_literal*>(&expression)){
         return Type::STRING;
+    }else if(const auto* express = dynamic_cast<const float_literal*>(&expression)){
+        return Type::FLOAT;
     }else if(const auto* express = dynamic_cast<const identifier*>(&expression)){
         auto it = data.find(express->str);
         if(it != data.end()){
-            return string_to_type(it->second);
+            return it->second;
         }else{
             throw std::runtime_error("Variable not declared");
         }

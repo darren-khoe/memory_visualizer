@@ -7,9 +7,9 @@ void AST_visualizer::visualize(const std::vector<std::unique_ptr<statement>>& st
     }
 }
 
-void AST_visualizer::visualize_statement(const statement& stmt){
-    if(const auto* init = dynamic_cast<const initialization*>(&stmt)){
-        std::cout<<"Initialization: "<<init->type<<init->identifier;
+void AST_visualizer::visualize_statement(statement& stmt){
+    if(auto* init = dynamic_cast<initialization*>(&stmt)){
+        std::cout<<"Initialization: "<<type_to_string(init->type)<<init->identifier;
         if(init->expression!=nullptr){
             visualize_expression(*init->expression);
         }

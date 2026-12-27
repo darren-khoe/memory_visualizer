@@ -1,6 +1,7 @@
 #pragma once
 #include "expressions.hpp"
 #include <memory>
+#include "type/type.hpp"
 
 class statement{
     public:
@@ -9,11 +10,11 @@ class statement{
 
 class initialization: public statement{
     public:
-    std::string type;
+    Type type;
     std::string identifier;
     std::unique_ptr<expr> expression;
 
-    initialization(std::string typel, std::string identifierl, std::unique_ptr<expr> init):
+    initialization(Type typel, std::string identifierl, std::unique_ptr<expr> init):
     type(typel), identifier(identifierl), expression(std::move(init)){}
 };
 

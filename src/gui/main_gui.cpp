@@ -3,6 +3,7 @@
 #include "parser/parser.hpp"
 #include "ast_renderer.hpp"
 #include "ast/ast_visualiser.hpp"
+#include "semantic_analyser/semantic_analyser.hpp"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -53,6 +54,8 @@ int main(){
                 auto tokens = l.tokenize();
                 Parser p(tokens);
                 parsed = p.parse_program();
+                semantic_analyser semantics;
+                semantics.analyse_program(parsed);
                 tree = renderer.build_tree(parsed);
             }catch(const std::exception& e){
                 status = e.what();

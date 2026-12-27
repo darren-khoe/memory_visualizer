@@ -1,7 +1,9 @@
+#pragma once
 #include <string>
 #include <vector>
 #include "parser/parser.hpp"
 #include "imgui.h"
+#include "type/type.hpp"
 
 struct VisualNode{
     std::string label;

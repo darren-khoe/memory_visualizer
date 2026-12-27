@@ -29,7 +29,7 @@ VisualNode AST_renderer::convert_expression(const expr& expression){
 VisualNode AST_renderer::convert_statement(const statement& statements){
     VisualNode node;
     if(const auto* state = dynamic_cast<const initialization*>(&statements)){
-        node.label = "Initialization: " + state->type + " " + state->identifier;
+        node.label = "Initialization: " + type_to_string(state->type) + " " + state->identifier;
         if(state->expression!=nullptr){
             node.children.push_back(convert_expression(*state->expression));
         }

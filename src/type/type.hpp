@@ -1,4 +1,6 @@
+#pragma once
 #include <string>
+#include <stdexcept>
 
 enum class Type{
     INTEGER, STRING, FLOAT

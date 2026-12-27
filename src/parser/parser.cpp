@@ -71,7 +71,7 @@ std::unique_ptr<expr> Parser::parse_expression(){
 }
 
 std::unique_ptr<statement> Parser::parse_initialization(){
-    std::string type = advance().lexeme;
+    Type type = string_to_type(advance().lexeme);
     if(check(Token::IDENTIFIER)){
         std::string name = advance().lexeme;
         std::unique_ptr<expr> express;

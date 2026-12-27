@@ -5,7 +5,10 @@ Type string_to_type(std::string type){
         return Type::INTEGER;
     }else if(type == "string"){
         return Type::STRING;
+    }else if(type == "float"){
+        return Type::FLOAT;
     }
+    throw std::runtime_error("Unrecognised type");
 }
 
 std::string type_to_string(Type type){
@@ -13,5 +16,8 @@ std::string type_to_string(Type type){
         return "int";
     }else if(type == Type::STRING){
         return "string";
+    }else if(type == Type::FLOAT){
+        return "float";
     }
+    throw std::runtime_error("Unrecognised type");
 }
