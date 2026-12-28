@@ -3,35 +3,39 @@
 
 Value interpreter::convert_type(Type type, Value value){
     if(type == Type::INTEGER){
-        if(const auto* number = std::get_if<float>(&value)){
+        if(std::get_if<int>(&value)){
+            return value;
+        }else if(const auto* number = std::get_if<float>(&value)){
             Value converted = static_cast<int>(*number);
             return converted;
         }
     }else if(type == Type::FLOAT){
-        if(const auto* number = std::get_if<int>(&value)){
+        if(std::get_if<float>(&value)){
+            return value;
+        }else if(const auto* number = std::get_if<int>(&value)){
             Value converted = static_cast<float>(*number);
             return converted;
         }
     }else if(type == Type::STRING){
-        
+        //nothing here yet :)
     }
-    return value;
 }
 
 Value interpreter::oper_value(const Value& value1, const Value& value2, char oper){
-    if(oper == '+'){
-        return std::visit([](const auto& left, const auto& right){
-            using l = std::decay_t<decltype(left)>;
-            using r = std::decay_t<decltype(right)>;
-            if constexpr(std::is_arithmetic_v<l> && std::is_arithmetic_v<r>){
-                return left + right;
-            }else if constexpr(std::is_same_v<l, std::string> && std::is_same_v<r, std::string>){
-                return left + right;
-            }else{
-                throw std::runtime_error("Unsupported operation");
-            }
-        }, value1, value2);
-    }
+    return std::visit([oper](const auto& left, const auto& right) -> Value{
+        using l = std::decay_t<decltype(left)>;
+        using r = std::decay_t<decltype(right)>;
+        if constexpr(std::is_arithmetic_v<l> && std::is_arithmetic_v<r>){
+            if(oper == '+') return left + right;
+            if(oper == '-') return left - right;
+            if(oper == '*') return left*right;
+            if(oper == '/') return left/right;
+        }else if constexpr(std::is_same_v<l, std::string> && std::is_same_v<r, std::string>){
+            if(oper == '+') return left + right;
+        }else{
+            throw std::runtime_error("Unsupported operation");
+        }
+    }, value1, value2);
 }
 
 void interpreter::evaluate_statement(const statement& statements, environment& variables){
@@ -60,9 +64,10 @@ Variable interpreter::evaluate_expression(const expr& expression, environment& v
             type = right.type;
         }
         char oper = express->operation;
-        if(left.value.has_value() && right.value.has_value()){
+        if(left.value.has_value() || right.value.has_value()){
             return Variable(type, oper_value(left.value.value(), right.value.value(), oper));
         }
+        throw std::runtime_error("Uninitialized variable");
     }else if(const auto* express = dynamic_cast<const integer_literal*>(&expression)){
         return Variable(Type::INTEGER, express->value);
     }else if(const auto* express = dynamic_cast<const float_literal*>(&expression)){
@@ -70,16 +75,13 @@ Variable interpreter::evaluate_expression(const expr& expression, environment& v
     }else if(const auto* express = dynamic_cast<const string_literal*>(&expression)){
         return Variable(Type::STRING, express->str);
     }else if(const auto* express = dynamic_cast<const identifier*>(&expression)){
-        auto it = variables.data.find(express->str);
-        if(it != variables.data.end()){
-            return Variable(it->second.type, it->second.value);
-        }
+        return Variable(variables.get_type(express->str), variables.get_value(express->str));
     }
     throw std::runtime_error("Unrecognised expression");
 }
 
 void interpreter::evaluate_program(const std::vector<std::unique_ptr<statement>>& statements){
-    environment variables;
+    variables.data.clear();
     for(const auto& stmt: statements){
         evaluate_statement(*stmt, variables);
     }

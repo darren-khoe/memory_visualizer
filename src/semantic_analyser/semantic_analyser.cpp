@@ -62,11 +62,11 @@ Type semantic_analyser::analyse_expression(const expr& expression){
         char oper = express->operation;
         match_expression(left, right, oper);
         return left;
-    }else if(const auto* express = dynamic_cast<const integer_literal*>(&expression)){
+    }else if(dynamic_cast<const integer_literal*>(&expression)){
         return Type::INTEGER;
-    }else if(const auto* express = dynamic_cast<const string_literal*>(&expression)){
+    }else if(dynamic_cast<const string_literal*>(&expression)){
         return Type::STRING;
-    }else if(const auto* express = dynamic_cast<const float_literal*>(&expression)){
+    }else if(dynamic_cast<const float_literal*>(&expression)){
         return Type::FLOAT;
     }else if(const auto* express = dynamic_cast<const identifier*>(&expression)){
         auto it = data.find(express->str);

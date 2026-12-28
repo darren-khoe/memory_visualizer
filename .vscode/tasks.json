@@ -18,6 +18,8 @@
                 "${workspaceFolder}\\src\\gui\\ast_renderer.cpp",
                 "${workspaceFolder}\\src\\type\\type.cpp",
                 "${workspaceFolder}\\src\\semantic_analyser\\semantic_analyser.cpp",
+                "${workspaceFolder}\\src\\interpreter\\interpreter.cpp",
+                "${workspaceFolder}\\src\\interpreter\\environment.cpp",
                 "${workspaceFolder}\\third_party\\imgui\\imgui.cpp",
                 "${workspaceFolder}\\third_party\\imgui\\imgui_draw.cpp",
                 "${workspaceFolder}\\third_party\\imgui\\imgui_tables.cpp",

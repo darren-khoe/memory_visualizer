@@ -6,7 +6,8 @@ class interpreter{
     Variable evaluate_expression(const expr& expression, environment& variables);
     Value convert_type(Type type, Value value);
     Value oper_value(const Value& value1, const Value& value2, char oper);
-    
+    environment variables;
+
     public:
     void evaluate_program(const std::vector<std::unique_ptr<statement>>& statements);
 };

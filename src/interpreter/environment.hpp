@@ -9,5 +9,6 @@ class environment{
     std::unordered_map<std::string, Variable> data;
     void define(std::string id, Variable value);
     void assign(std::string id, Variable value);
-    std::optional<Value> get(std::string id);
+    std::optional<Value> get_value(std::string id);
+    Type get_type(std::string id);
 };
