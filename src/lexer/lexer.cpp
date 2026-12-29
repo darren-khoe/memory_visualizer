@@ -97,7 +97,6 @@ void lexer::tokenize_number(){
 void lexer::tokenize_string(){
     int first_column = current_column;
     while(current<src.size()){
-        std::cout<<src[current];
         current++;
         current_column++;
         if(src[current] == '"'){

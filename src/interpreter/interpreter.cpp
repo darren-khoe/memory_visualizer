@@ -1,5 +1,6 @@
 #include "interpreter.hpp"
 #include <type_traits>
+#include <iostream>
 
 Value interpreter::convert_type(Type type, Value value){
     if(type == Type::INTEGER){
@@ -17,8 +18,12 @@ Value interpreter::convert_type(Type type, Value value){
             return converted;
         }
     }else if(type == Type::STRING){
+        if(std::get_if<std::string>(&value)){
+            return value;
+        }
         //nothing here yet :)
     }
+    throw std::runtime_error("Unrecognised type");
 }
 
 Value interpreter::oper_value(const Value& value1, const Value& value2, char oper){
@@ -50,6 +55,9 @@ void interpreter::evaluate_statement(const statement& statements, environment& v
         }else{
             variables.define(stmt->identifier, Variable(stmt->type, std::nullopt));
         }
+    }else if(const auto* stmt = dynamic_cast<const assignment*>(&statements)){
+        Variable expression = evaluate_expression(*stmt->expression, variables);
+        variables.assign(stmt->identifier, expression);
     }
 }
 
@@ -64,7 +72,7 @@ Variable interpreter::evaluate_expression(const expr& expression, environment& v
             type = right.type;
         }
         char oper = express->operation;
-        if(left.value.has_value() || right.value.has_value()){
+        if(left.value.has_value() && right.value.has_value()){
             return Variable(type, oper_value(left.value.value(), right.value.value(), oper));
         }
         throw std::runtime_error("Uninitialized variable");

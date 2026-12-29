@@ -4,6 +4,7 @@
 #include "ast_renderer.hpp"
 #include "ast/ast_visualiser.hpp"
 #include "semantic_analyser/semantic_analyser.hpp"
+#include "interpreter/interpreter.hpp"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -44,9 +45,9 @@ int main(){
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        ImGui::SetNextWindowSize(ImVec2(1000, 500), ImGuiCond_FirstUseEver);
         ImGui::Begin("AST Visualiser");
         ImGui::Text("Welcome to the AST Visualiser");
-        ImGui::InputTextMultiline("##SourceCode", source_code, sizeof(source_code), ImVec2(-1, 300));
         if(ImGui::Button("Generate AST")){
             try{
                 lexer l;
@@ -57,20 +58,33 @@ int main(){
                 semantic_analyser semantics;
                 semantics.analyse_program(parsed);
                 tree = renderer.build_tree(parsed);
+                interpreter interpret;
+                interpret.evaluate_program(parsed);
+                status = "AST Generated";
             }catch(const std::exception& e){
                 status = e.what();
             }
         }
+        ImGui::SameLine();
         ImGui::Text("Status: %s", status.c_str());
-        ImGui::BeginChild("ASTCanvas", ImVec2(renderer.calculate_subtree_width(tree) + 200, renderer.calculate_subtree_depth(tree, 1, 1)*100));
-        ImVec2 origin = ImGui::GetCursorScreenPos();
-        origin.x += 100 + renderer.calculate_subtree_width(tree)/2;
-        origin.y += 50;
-        if(!tree.label.empty()){
-            ImDrawList* draw_list = ImGui::GetWindowDrawList();
-            renderer.draw_tree(tree, draw_list, origin, node_width, node_height);
+        if(ImGui::BeginTable("MainLayout", 2, ImGuiTableFlags_Resizable|ImGuiTableFlags_BordersInnerV, ImVec2(0, 400))){
+            ImGui::TableNextColumn();
+            ImGui::BeginChild("SourceCodeEditor", ImVec2(0, 0));
+            ImGui::InputTextMultiline("##SourceCode", source_code, sizeof(source_code), ImVec2(-1, -1));
+            ImGui::EndChild();
+            ImGui::TableNextColumn();
+            ImGui::BeginChild("ASTCanvas", ImVec2(0, 0));
+            ImVec2 origin = ImGui::GetCursorScreenPos();
+            origin.x += 100 + renderer.calculate_subtree_width(tree)/2;
+            origin.y += 50;
+            if(!tree.label.empty()){
+                ImDrawList* draw_list = ImGui::GetWindowDrawList();
+                renderer.draw_tree(tree, draw_list, origin, node_width, node_height);
+            }
+            ImGui::EndChild();
+            
+            ImGui::EndTable();
         }
-        ImGui::EndChild();
         ImGui::End();
         ImGui::Render();
 

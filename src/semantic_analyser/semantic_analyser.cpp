@@ -1,13 +1,9 @@
 #include "semantic_analyser.hpp"
 
 void semantic_analyser::match_statement(const Type& type1, const Type& type2){
-    if(type1 == Type::INTEGER && type2 == Type::INTEGER){
+    if(type1 == type2){
         return;
     }else if((type1 == Type::INTEGER && type2 == Type::FLOAT) || (type1 == Type::FLOAT && type2 == Type::INTEGER)){
-        return;
-    }else if(type1 == Type::FLOAT && type2 == Type::FLOAT){
-        return;
-    }else if(type1 == Type::STRING && type2 == Type::STRING){
         return;
     }
     throw std::runtime_error("Incompatible types");
@@ -61,7 +57,11 @@ Type semantic_analyser::analyse_expression(const expr& expression){
         Type right = analyse_expression(*express->right);
         char oper = express->operation;
         match_expression(left, right, oper);
-        return left;
+        if(left>right){
+            return left;
+        }else{
+            return right;
+        }
     }else if(dynamic_cast<const integer_literal*>(&expression)){
         return Type::INTEGER;
     }else if(dynamic_cast<const string_literal*>(&expression)){
