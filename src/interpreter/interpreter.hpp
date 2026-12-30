@@ -1,3 +1,4 @@
+#pragma once
 #include "environment.hpp"
 
 class interpreter{
@@ -10,4 +11,7 @@ class interpreter{
 
     public:
     void evaluate_program(const std::vector<std::unique_ptr<statement>>& statements);
+    const environment& get_environment() const{
+        return variables;
+    }
 };

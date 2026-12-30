@@ -10,8 +10,8 @@
 
 class Parser{
     private:
-    const std::vector<token_data>& tokens;
     size_t current = 0;
+    const std::vector<token_data>& tokens;
 
     const token_data& peek() const;
     bool check(Token typel) const;
@@ -25,7 +25,7 @@ class Parser{
     std::unique_ptr<statement> parse_statement();
 
     public:
-    Parser(const std::vector<token_data>& token);
-
+    Parser(const std::vector<token_data>& token):
+    tokens(token){}
     std::vector<std::unique_ptr<statement>> parse_program();
 };

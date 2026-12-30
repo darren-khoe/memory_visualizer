@@ -5,6 +5,7 @@
 #include "ast/ast_visualiser.hpp"
 #include "semantic_analyser/semantic_analyser.hpp"
 #include "interpreter/interpreter.hpp"
+#include "application.hpp"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -40,6 +41,7 @@ int main(){
     constexpr float node_width = 140.0f;
     constexpr float node_height = 50.0f;
     std::string status = "Waiting for input";
+    Application app;
     while(!glfwWindowShouldClose(window)){
         glfwPollEvents();
         ImGui_ImplOpenGL3_NewFrame();
@@ -49,25 +51,12 @@ int main(){
         ImGui::Begin("AST Visualiser");
         ImGui::Text("Welcome to the AST Visualiser");
         if(ImGui::Button("Generate AST")){
-            try{
-                lexer l;
-                l.src = source_code;
-                auto tokens = l.tokenize();
-                Parser p(tokens);
-                parsed = p.parse_program();
-                semantic_analyser semantics;
-                semantics.analyse_program(parsed);
-                tree = renderer.build_tree(parsed);
-                interpreter interpret;
-                interpret.evaluate_program(parsed);
-                status = "AST Generated";
-            }catch(const std::exception& e){
-                status = e.what();
-            }
+            app.get_source_code(source_code);
+            app.process_source_code();
         }
         ImGui::SameLine();
-        ImGui::Text("Status: %s", status.c_str());
-        if(ImGui::BeginTable("MainLayout", 2, ImGuiTableFlags_Resizable|ImGuiTableFlags_BordersInnerV, ImVec2(0, 400))){
+        ImGui::Text("Status: %s", app.get_status().c_str());
+        if(ImGui::BeginTable("MainLayout", 2, ImGuiTableFlags_Resizable|ImGuiTableFlags_BordersInnerV, ImVec2(0, 0))){
             ImGui::TableNextColumn();
             ImGui::BeginChild("SourceCodeEditor", ImVec2(0, 0));
             ImGui::InputTextMultiline("##SourceCode", source_code, sizeof(source_code), ImVec2(-1, -1));
@@ -75,11 +64,11 @@ int main(){
             ImGui::TableNextColumn();
             ImGui::BeginChild("ASTCanvas", ImVec2(0, 0));
             ImVec2 origin = ImGui::GetCursorScreenPos();
-            origin.x += 100 + renderer.calculate_subtree_width(tree)/2;
+            origin.x += 100 + renderer.calculate_subtree_width(app.get_tree())/2;
             origin.y += 50;
-            if(!tree.label.empty()){
+            if(!app.get_tree().label.empty()){
                 ImDrawList* draw_list = ImGui::GetWindowDrawList();
-                renderer.draw_tree(tree, draw_list, origin, node_width, node_height);
+                renderer.draw_tree(app.get_tree(), draw_list, origin, node_width, node_height);
             }
             ImGui::EndChild();
             

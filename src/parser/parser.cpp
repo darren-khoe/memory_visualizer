@@ -3,9 +3,6 @@
 #include <iostream>
 #include <stdexcept>
 
-Parser::Parser(const std::vector<token_data>& token):
-tokens(token){}
-
 const token_data& Parser::peek() const{
     return tokens.at(current);
 }
