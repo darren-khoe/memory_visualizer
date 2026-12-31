@@ -73,6 +73,26 @@ int main(){
             ImGui::EndChild();
             
             ImGui::EndTable();
+
+            if(ImGui::BeginTable("Variables", 3, ImGuiTableFlags_Borders)){
+                ImGui::PushFont(nullptr, 24.0f);
+                ImGui::TableSetupColumn("Variable", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("Type", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableHeadersRow();
+                auto& data = app.get_environment();
+                for(const auto& [id, Variable] : data){
+                    ImGui::TableNextRow(0, 50);
+                    ImGui::TableNextColumn();
+                    ImGui::Text("%s", id.c_str());
+                    ImGui::TableNextColumn();
+                    ImGui::Text("%s", type_to_string(Variable.type).c_str());
+                    ImGui::TableNextColumn();
+                    ImGui::Text("%s", app.value_to_string(Variable.value.value_or("Uninitialized")).c_str());
+                }
+                ImGui::PopFont();
+                ImGui::EndTable();
+            }
         }
         ImGui::End();
         ImGui::Render();

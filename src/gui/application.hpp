@@ -45,4 +45,19 @@ class Application{
     const std::string& get_status() const{
         return status;
     }
+
+    const std::string value_to_string(const Value& value){
+        return std::visit([](const auto& val)->std::string{
+            using va = std::decay_t<decltype(val)>;
+            if constexpr(std::is_same_v<va, std::string>){
+                return val;
+            }else{
+                return std::to_string(val);
+            }
+        }, value);
+    }
+
+    const std::unordered_map<std::string, Variable>& get_environment(){
+        return interpret.get_enviroment().data;
+    }
 };

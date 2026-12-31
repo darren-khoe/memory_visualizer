@@ -11,7 +11,7 @@ class interpreter{
 
     public:
     void evaluate_program(const std::vector<std::unique_ptr<statement>>& statements);
-    const environment& get_environment() const{
+    const environment& get_enviroment(){
         return variables;
     }
 };
